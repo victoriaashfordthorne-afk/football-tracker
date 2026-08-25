@@ -2,7 +2,6 @@ package MbemX.example.Football.app2.SecurityConfig;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -13,13 +12,15 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
-                // Disable CSRF for REST API
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
 
-                        // Swagger
+                        // Public pages
                         .requestMatchers(
+                                "/",
+                                "/login/**",
+                                "/oauth2/**",
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
@@ -28,18 +29,13 @@ public class SecurityConfig {
                         // Stadium API
                         .requestMatchers("/api/stadiums/**").permitAll()
 
-                        // OAuth2 endpoints
-                        .requestMatchers(
-                                "/login/**",
-                                "/oauth2/**"
-                        ).permitAll()
-
-                        // Everything else requires login
+                        // Everything else requires Google login
                         .anyRequest().authenticated()
                 )
 
-                // Google Login
-                .oauth2Login(Customizer.withDefaults());
+                .oauth2Login(oauth -> oauth
+                        .defaultSuccessUrl("/", true)
+                );
 
         return http.build();
     }
