@@ -34,5 +34,6 @@ spring:
               - profile
               - email
 
+
 server:
   port: ${PORT:8080}
